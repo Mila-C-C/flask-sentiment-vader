@@ -1,32 +1,45 @@
-<html>
-<head>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="./static/mywebscript.js"></script>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Sentiment Analysis</title>
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <style>
-        .center-heading {
-            text-align: center;
-        }
+      body { max-width: 720px; margin: 40px auto; font-family: Arial; }
+      .card { margin-top: 20px; }
     </style>
-</head>
-<body>
-    <div class="card">
-        <div class="card-body">
-            <h1 class="center-heading">NLP - Sentiment Analysis using BERT</h1> 
-            <div style="padding: 25px 25px 25px 25px;">
-            <h2 class="mb-3">
-                <label class="form-label">Please enter the text to be analyzed</label>
-                <input type="textarea" class="form-control" id="textToAnalyze">
-            </h2>
+  </head>
+  <body>
+    <h1 class="text-center mb-4">📝 Sentiment Analysis (VADER)</h1>
 
-            <div style="padding: 25px 25px 25px 25px;">
-                <button onclick="RunSentimentAnalysis()" class="btn btn-secondary">Run Sentiment Analysis</button>
-            </div>
-            <div style="padding: 25px 25px 25px 25px;"></div>
-            <h2 class="mb-3">
-                <label class="form-label">Result of Sentiment Analysis</label>
-            </h2>
+    <form method="POST" action="/analyze">
+      <div class="form-group">
+        <label for="text">Enter text to analyze:</label>
+        <textarea name="text" id="text" class="form-control" rows="4" required>{{ text_value }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Analyze</button>
+    </form>
 
-            <div id="system_response" style="padding: 25px 25px 25px 25px;"></div>
+    {% if result %}
+      <div class="card">
+        <div class="card-body text-center">
+          {% if result.error %}
+            <h3 class="text-danger">⚠️ {{ result.error }}</h3>
+          {% else %}
+            {% if result.label == "positive" %}
+              <h3 class="text-success">😊 Positive</h3>
+            {% elif result.label == "negative" %}
+              <h3 class="text-danger">😠 Negative</h3>
+            {% else %}
+              <h3 class="text-secondary">😐 Neutral</h3>
+            {% endif %}
+            <hr/>
+            <p class="mb-1"><strong>Scores:</strong></p>
+            <pre class="text-left mb-0">{{ result.scores | tojson(indent=2) }}</pre>
+          {% endif %}
         </div>
-    </div>
-</body>
+      </div>
+    {% endif %}
+  </body>
+</html>
